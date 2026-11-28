@@ -46,6 +46,13 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/transition.py" move <id> in-progress --lo
 (Commits via the shared lock automatically. Pass `--no-sync` only if you'll batch the
 commit yourself with `scripts/git_sync.py`.)
 
+**Route the model tier by `complexity`.** Before doing the work, read the brief's
+`complexity` field and run it on the cheapest capable model: `mechanical` (deterministic -
+scripted edits, mechanical refactors, data moves) belongs on Sonnet or Haiku; `judgment`
+(design, ambiguity, multi-file reasoning, client-facing calls) belongs on Opus. When a
+subagent does the work, pass the matching `model:` to the Agent tool. A missing or unknown
+`complexity` defaults to `judgment` (Opus) so nothing under-powered ships.
+
 ### 5. Do the work — properly
 Execute against the success criteria using the right approach (TDD for code, etc.). Tick
 `- [ ]` → `- [x]` in the brief as criteria land, so the board shows real progress.

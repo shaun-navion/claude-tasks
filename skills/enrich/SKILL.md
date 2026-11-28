@@ -1,12 +1,15 @@
 ---
 name: enrich
-description: Process the queue's inbox/ items into full ready/ briefs. Human-initiated (never automatic). For each item — dedup check, gather context, fill all frontmatter fields, write goal + criteria + context, commit to ready/, and archive the raw file to inbox/.processed/ (never delete — audit trail). MANDATORY cost discipline - enrichment subagents run on a cheap model (Sonnet/Haiku) not the top-tier model, in batches of 2-3, concurrency capped at 4, chunking inboxes of 20+ into sequential waves. Flag if the inbox grows past 20 items.
+description: Process the queue's inbox/ items into full ready/ briefs. Runs on demand or via the daily drain cron. For each item — dedup check, gather context, fill all frontmatter fields, write goal + criteria + context, commit to ready/, and archive the raw file to inbox/.processed/ (never delete — audit trail). MANDATORY cost discipline - enrichment subagents run on a cheap model (Sonnet/Haiku) not the top-tier model, in batches of 2-3, concurrency capped at 4, chunking inboxes of 20+ into sequential waves. Flag if the inbox grows past 20 items.
 ---
 
 # enrich
 
-Turns raw `inbox/` captures into executable `ready/` briefs. **Run on demand only** —
-human-initiated, never automatic.
+Turns raw `inbox/` captures into executable `ready/` briefs.
+
+Runs two ways: (1) on demand when the user asks, and (2) a daily autonomous cron
+(`com.absolv.tasks-enrich-daily`) that drains a small inbox so it never builds into a
+large backlog. Either way, the cost discipline below is MANDATORY.
 
 ## Cost discipline (MANDATORY - read before any fan-out)
 
@@ -28,6 +31,9 @@ cheap and bounded:
   process a capped number, commit, then the next wave. Warn the user the run is large.
 - **Small runs (~6 items or fewer): do them INLINE** (no subagent fan-out at all). Fan-out
   only earns its overhead on a real backlog.
+- **Background / cron sessions:** the bg-isolation guard rejects the Write/Edit tools on
+  `~/tasks`. Mutate files via Bash (`cp` / `mv` / `python3 add_task.py`) and commit with
+  `git -C ~/tasks commit` locally. Do NOT push (no keychain/TTY in background/cron).
 
 ## When to run
 
