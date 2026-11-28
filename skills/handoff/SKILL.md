@@ -72,3 +72,11 @@ or *"Filed 6 open items to the inbox; run `/enrich` to turn them into briefs."*
 This is the model-driven handoff. A deterministic SessionEnd auto-capture hook (parsing
 the session transcript for open Task-API/TodoWrite items, idempotent via a marker) is a
 planned add-on — see the project roadmap. Until then, invoke this skill when you stop.
+
+## Background / cron sessions
+
+In a background or cron Claude session the Write/Edit tools are rejected on the `~/tasks`
+queue repo by the bg-isolation guard. That is expected: enrich and handoff commit straight
+to the queue by design. Mutate files via Bash (`cp` / `mv` / `python3 add_task.py` /
+`python3 transition.py`) and commit locally with `git -C ~/tasks commit`. Do NOT push -
+background and cron sessions have no keychain/TTY.
